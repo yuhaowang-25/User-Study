@@ -1,0 +1,86 @@
+{
+  "version": "1.0",
+  "seed": 42,
+  "items": [
+    {
+      "id": "39204784-f817-429f-9bd9-80c758b529b9",
+      "original_path": "images/39204784-f817-429f-9bd9-80c758b529b9/original.jpg",
+      "variantA_path": "images/39204784-f817-429f-9bd9-80c758b529b9/A.jpg",
+      "variantB_path": "images/39204784-f817-429f-9bd9-80c758b529b9/B.jpg",
+      "variantA_source": "BlendPC_rendered",
+      "variantB_source": "3DCos_Edited_rendered",
+      "prompt_en": "Make this table lamp taller. The column mistakenly passes through the lampshade and protrudes a little from the top. Remove this small part.",
+      "prompt_zh": "把这盏台灯调高一点。柱子错误地穿过灯罩，从顶部稍微突出。拆下这个小零件"
+    },
+    {
+      "id": "417abbf3-c657-44c1-9c5e-51678197292b",
+      "original_path": "images/417abbf3-c657-44c1-9c5e-51678197292b/original.jpg",
+      "variantA_path": "images/417abbf3-c657-44c1-9c5e-51678197292b/A.jpg",
+      "variantB_path": "images/417abbf3-c657-44c1-9c5e-51678197292b/B.jpg",
+      "variantA_source": "3DCos_Edited_rendered",
+      "variantB_source": "BlendPC_rendered",
+      "prompt_en": "Replace the cylindrical lampshade above this desk lamp with a triangular cone",
+      "prompt_zh": "用三角锥替换台灯上方的圆柱形灯罩"
+    },
+    {
+      "id": "66587ad4-3249-4734-b36c-891132a6594c",
+      "original_path": "images/66587ad4-3249-4734-b36c-891132a6594c/original.jpg",
+      "variantA_path": "images/66587ad4-3249-4734-b36c-891132a6594c/A.jpg",
+      "variantB_path": "images/66587ad4-3249-4734-b36c-891132a6594c/B.jpg",
+      "variantA_source": "BlendPC_rendered",
+      "variantB_source": "3DCos_Edited_rendered",
+      "prompt_en": "The four legs of this table are separated from the tabletop. Repair it so that it looks like a normal table.",
+      "prompt_zh": "这张桌子的四条腿与桌面分开。修复它，使其看起来像一张普通的桌子"
+    },
+    {
+      "id": "6e4486f2-4d92-4bc2-ae77-1afc44f13d88",
+      "original_path": "images/6e4486f2-4d92-4bc2-ae77-1afc44f13d88/original.jpg",
+      "variantA_path": "images/6e4486f2-4d92-4bc2-ae77-1afc44f13d88/A.jpg",
+      "variantB_path": "images/6e4486f2-4d92-4bc2-ae77-1afc44f13d88/B.jpg",
+      "variantA_source": "BlendPC_rendered",
+      "variantB_source": "3DCos_Edited_rendered",
+      "prompt_en": "Change the frustum-shaped lampshade of the upper part of the table lamp into a cylindrical shape",
+      "prompt_zh": "将台灯上部的截头圆锥形灯罩改为圆柱形"
+    },
+    {
+      "id": "729d0838-1bef-4687-9838-a89f58e80051",
+      "original_path": "images/729d0838-1bef-4687-9838-a89f58e80051/original.jpg",
+      "variantA_path": "images/729d0838-1bef-4687-9838-a89f58e80051/A.jpg",
+      "variantB_path": "images/729d0838-1bef-4687-9838-a89f58e80051/B.jpg",
+      "variantA_source": "3DCos_Edited_rendered",
+      "variantB_source": "BlendPC_rendered",
+      "prompt_en": "This is a table, but the generated shape is wrong. It has two layers of tabletop, and the legs are not properly connected to the tabletop. Keep only the upper layer of the tabletop and connect it to the legs to turn it into a normal table.",
+      "prompt_zh": "这是一张桌子，但生成的形状是错误的。它有两层桌面，腿没有正确连接到桌面。只保留桌面的上层，并将其连接到腿上，使其变成一张普通的桌子"
+    },
+    {
+      "id": "73a764be-8945-480a-800a-50bcbaf9f1ca",
+      "original_path": "images/73a764be-8945-480a-800a-50bcbaf9f1ca/original.jpg",
+      "variantA_path": "images/73a764be-8945-480a-800a-50bcbaf9f1ca/A.jpg",
+      "variantB_path": "images/73a764be-8945-480a-800a-50bcbaf9f1ca/B.jpg",
+      "variantA_source": "BlendPC_rendered",
+      "variantB_source": "3DCos_Edited_rendered",
+      "prompt_en": "Lengthen the four cylindrical legs of this table and connect X-shaped wooden strips at the bottom of the four legs that is connect the legs at opposite corners at the bottom to make its structure more stable.",
+      "prompt_zh": "将这张桌子的四个圆柱形腿加长，并在四条腿的底部连接X形木条，即连接底部对角的腿，使其结构更加稳定"
+    },
+    {
+      "id": "7617cc74-91f6-4413-85fa-598f3498f75f",
+      "original_path": "images/7617cc74-91f6-4413-85fa-598f3498f75f/original.jpg",
+      "variantA_path": "images/7617cc74-91f6-4413-85fa-598f3498f75f/A.jpg",
+      "variantB_path": "images/7617cc74-91f6-4413-85fa-598f3498f75f/B.jpg",
+      "variantA_source": "BlendPC_rendered",
+      "variantB_source": "3DCos_Edited_rendered",
+      "prompt_en": "There is a small box suspended under the table, which turns it into a drawer. It is not suspended but closely connected to the table.",
+      "prompt_zh": "桌子下面挂着一个小盒子，它变成了一个抽屉。它不是悬挂的，而是与桌子紧密相连的"
+    },
+    {
+      "id": "80959231-504f-4836-b3f8-325b3d0a0935",
+      "original_path": "images/80959231-504f-4836-b3f8-325b3d0a0935/original.jpg",
+      "variantA_path": "images/80959231-504f-4836-b3f8-325b3d0a0935/A.jpg",
+      "variantB_path": "images/80959231-504f-4836-b3f8-325b3d0a0935/B.jpg",
+      "variantA_source": "3DCos_Edited_rendered",
+      "variantB_source": "BlendPC_rendered",
+      "prompt_en": "The legs of this table are out of proportion to the tabletop. Optimize it by making the legs more slender.",
+      "prompt_zh": "这张桌子的腿与桌面不成比例。通过使腿更细来优化它。"
+    }
+  ]
+}

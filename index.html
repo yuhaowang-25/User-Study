@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Study — Image Editing Evaluation</title>
+  <style>
+    :root {
+      --bg:#0b0c10;
+      --card:#121318;
+      --muted:#a8b2c1;
+      --text:#e8eef7;
+      --accent:#7aa2f7;
+      --danger:#ff6b6b;
+      --ok:#31c48d;
+      --border:#232533;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+    }
+    header{
+      padding:20px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(180deg,#0b0c10,#0b0c10f2);
+    }
+    header h1{
+      margin:0;
+      font-size:20px;
+      font-weight:700;
+      letter-spacing:.3px;
+    }
+    header .sub{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:6px;
+      line-height:1.5;
+    }
+    .container{
+      max-width:1100px;
+      margin:24px auto;
+      padding:0 16px 80px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:16px;
+      box-shadow:0 8px 24px rgba(0,0,0,.25);
+    }
+    .row{display:grid;gap:16px}
+    .row.cols-2{grid-template-columns:1fr 1fr}
+    .row.cols-3{grid-template-columns:1fr 1fr 1fr}
+    .controls{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    input[type="text"], select{
+      width:100%;
+      background:#0f1117;
+      border:1px solid var(--border);
+      color:var(--text);
+      border-radius:10px;
+      padding:10px 12px;
+      outline:none;
+    }
+    button{
+      background:var(--accent);
+      color:#fff;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      font-size:14px;
+    }
+    button.ghost{
+      background:transparent;
+      border:1px solid var(--border);
+      color:var(--text);
+    }
+    button:disabled{
+      opacity:.6;
+      cursor:not-allowed;
+    }
+    .img-card{
+      background:#0f1117;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px;
+    }
+    .img-card h4{
+      margin:0 0 8px 0;
+      font-size:13px;
+      color:var(--muted);
+      font-weight:600;
+      letter-spacing:.3px;
+    }
+    .img-wrap{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#0a0b0f;
+      border-radius:10px;
+      overflow:hidden;
+      min-height:260px;
+      max-height:520px;
+    }
+    .img-wrap img{
+      max-width:100%;
+      height:auto;
+      display:block;
+    }
+
+    /* 打分区域：评分标准写进按钮里 */
+    .rating{
+      margin-top:12px;
+      border-top:1px dashed var(--border);
+      padding-top:12px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .rating-block{
+      background:#0b0c12;
+      border-radius:12px;
+      border:1px solid #1a1b24;
+      padding:10px 10px 10px;
+    }
+    .rating-head{
+      font-size:13px;
+      margin-bottom:6px;
+      color:var(--muted);
+      font-weight:600;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:6px;
+    }
+    .rating-head span.en{
+      font-size:11px;
+      opacity:.8;
+    }
+    .rating-body{
+      display:block;
+    }
+
+    .radio-group{
+      display:flex;
+      flex-direction:column;   /* 竖排长文字按钮 */
+      gap:6px;
+      align-items:stretch;
+    }
+    .radio-pill{
+      display:inline-flex;
+      align-items:flex-start;  /* 多行文字与单选点顶部对齐 */
+      gap:6px;
+      border:1px solid var(--border);
+      padding:6px 8px;
+      border-radius:999px;
+      cursor:pointer;
+      background:#0c0e14;
+      font-size:13px;
+      transition:background .15s ease,border-color .15s ease,transform .05s ease;
+      max-width:100%;
+      line-height:1.4;
+    }
+    .radio-pill:hover{
+      border-color:var(--accent);
+      transform:translateY(-1px);
+    }
+    .radio-pill input{
+      accent-color:var(--accent);
+      margin-top:3px;
+    }
+    .radio-pill span{
+      font-size:12px;
+    }
+
+    .status{font-size:12px;color:var(--muted)}
+    .warn{color:var(--danger)}
+    .ok{color:var(--ok)}
+
+    .footer{
+      position:fixed;
+      bottom:0;
+      left:0;
+      right:0;
+      background:rgba(11,12,16,.88);
+      backdrop-filter:blur(6px);
+      border-top:1px solid var(--border);
+    }
+    .footer-inner{
+      max-width:1100px;
+      margin:0 auto;
+      padding:10px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .prompt{
+      white-space:pre-wrap;
+      font-size:14px;
+      line-height:1.45;
+      color:#cfd7e6;
+    }
+    .muted{color:var(--muted);font-size:13px}
+    .kbd{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      background:#0f1117;
+      border:1px solid var(--border);
+      padding:2px 8px;
+      border-radius:8px;
+      color:#e8eef7;
+      font-size:12px;
+    }
+    .sep{
+      height:1px;
+      background:var(--border);
+      margin:10px 0 14px 0;
+    }
+    .badge{
+      display:inline-block;
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      font-size:12px;
+      color:var(--muted);
+    }
+    .grid-cols{
+      display:grid;
+      /* 等宽：Original_rendered、右侧区域各占一半宽度 */
+      grid-template-columns:0.66fr 1.34fr;
+      gap:16px;
+    }
+
+    @media (max-width: 900px){
+      .row.cols-3{grid-template-columns:1fr}
+      .grid-cols{grid-template-columns:1fr}
+      .radio-group{align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>User Study：图像编辑评估 / Image Editing Evaluation</h1>
+    <div class="sub">
+      每个条目包含 <span class="kbd">Original_rendered</span>（带说明）与两张匿名变体图像（随机顺序，无来源说明）。
+      对每张匿名图像就以下两项打分：<b>指令遵循程度</b>、<b>未编辑区域保留程度</b>（1–5 分）。
+      评分标准直接写在每个分值按钮上，方便快速查看。
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 控制区 -->
+    <div class="card">
+      <div class="row cols-3">
+        <div>
+          <label class="muted">Participant ID / 参与者编号</label>
+          <input id="pid" type="text" placeholder="e.g., P001" />
+        </div>
+        <div>
+          <label class="muted">Start from item / 从此条目开始</label>
+          <select id="startIndex"></select>
+        </div>
+        <div class="controls" style="padding-top:22px">
+          <button id="btnStart">Start / 开始</button>
+          <button id="btnResume" class="ghost">Resume Last / 继续上次</button>
+          <span class="status" id="status"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主评测区 -->
+    <div id="studyArea" class="card" style="margin-top:16px; display:none;">
+      <div class="controls" style="justify-content:space-between;">
+        <div>
+          <span class="badge" id="progressBadge">0 / 0</span>
+          <span class="muted">当前条目 / Current item</span>
+        </div>
+        <div class="controls">
+          <button id="btnPrev" class="ghost">← Previous</button>
+          <button id="btnNext">Next →</button>
+        </div>
+      </div>
+      <div class="sep"></div>
+
+      <div class="grid-cols">
+        <!-- 左侧：原图 + 指令 -->
+        <div>
+          <div class="img-card">
+            <h4>Original_rendered</h4>
+            <div class="img-wrap">
+              <img id="imgOriginal" alt="Original_rendered"/>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="muted">Edit Prompt（EN）</div>
+            <div class="prompt" id="promptEN">—</div>
+            <div class="muted" style="margin-top:8px">编辑指令（中文）</div>
+            <div class="prompt" id="promptZH">—</div>
+          </div>
+        </div>
+
+        <!-- 右侧：变体 + 打分（按钮内含评分标准） -->
+        <div>
+          <div class="row cols-2">
+            <!-- 左变体 -->
+            <div class="img-card">
+              <h4 class="muted">匿名变体 / Variant <span id="labelLeft">L</span></h4>
+              <div class="img-wrap"><img id="imgLeft" alt="Variant L"/></div>
+              <div class="rating">
+                <!-- 指令遵循程度 -->
+                <div class="rating-block">
+                  <div class="rating-head">
+                    <div>指令遵循程度（1–5）</div>
+                    <span class="en">Instruction Following</span>
+                  </div>
+                  <div class="rating-body">
+                    <div class="radio-group" id="leftIF"></div>
+                  </div>
+                </div>
+
+                <!-- 未编辑区域保留程度 -->
+                <div class="rating-block">
+                  <div class="rating-head">
+                    <div>未编辑区域保留程度（1–5）</div>
+                    <span class="en">Unedited Area Preservation</span>
+                  </div>
+                  <div class="rating-body">
+                    <div class="radio-group" id="leftUP"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右变体 -->
+            <div class="img-card">
+              <h4 class="muted">匿名变体 / Variant <span id="labelRight">R</span></h4>
+              <div class="img-wrap"><img id="imgRight" alt="Variant R"/></div>
+              <div class="rating">
+                <!-- 指令遵循程度 -->
+                <div class="rating-block">
+                  <div class="rating-head">
+                    <div>指令遵循程度（1–5）</div>
+                    <span class="en">Instruction Following</span>
+                  </div>
+                  <div class="rating-body">
+                    <div class="radio-group" id="rightIF"></div>
+                  </div>
+                </div>
+
+                <!-- 未编辑区域保留程度 -->
+                <div class="rating-block">
+                  <div class="rating-head">
+                    <div>未编辑区域保留程度（1–5）</div>
+                    <span class="en">Unedited Area Preservation</span>
+                  </div>
+                  <div class="rating-body">
+                    <div class="radio-group" id="rightUP"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div> <!-- row cols-2 -->
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- 整体偏好：左图 / 右图 / 无偏好 -->
+      <div class="controls" style="margin:4px 0 8px 0; gap:8px; flex-wrap:wrap;">
+        <span class="muted">整体偏好 / Overall preference：</span>
+        <label class="radio-pill">
+          <input type="radio" name="pref" value="LEFT">
+          <span>更偏好左侧图片 / Prefer left image</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="pref" value="RIGHT">
+          <span>更偏好右侧图片 / Prefer right image</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="pref" value="NONE">
+          <span>无明显偏好 / No clear preference</span>
+        </label>
+      </div>
+
+      <div class="controls" style="justify-content:space-between">
+        <div class="status" id="hint">
+          请为左右两张匿名图像的两个维度均选择 1–5 分后继续。
+          Select scores for both dimensions for both variants to continue.
+        </div>
+        <div class="controls">
+          <button class="ghost" id="btnShuffle">Shuffle L/R 随机左右</button>
+          <button id="btnSave">Export CSV 导出</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-inner">
+      <div class="muted">
+        本页面可离线使用：将其与 <span class="kbd">manifest.json</span> 及 <span class="kbd">images/</span> 放在同一目录。No server required.
+      </div>
+      <div class="status">数据保存在浏览器内存；导出后保存为 CSV。</div>
+    </div>
+  </div>
+
+<script>
+const $ = (id)=>document.getElementById(id);
+
+// 每个分值对应的完整说明，将显示在按钮里
+const RUBRIC_TEXT = {
+  IF: [ // Instruction Following
+    '1 分：基本未按指令执行；关键目标缺失或方向相反；出现明显误解。',
+    '2 分：部分执行但偏差大；只完成次要或片段性内容；需要重做。',
+    '3 分：大体理解但有重要遗漏/细节错误；需要适度返工才能达标。',
+    '4 分：基本完全按指令执行；仅有轻微偏差或可接受替代做法。',
+    '5 分：完全精准执行，覆盖所有要求，含必要边界/异常处理与合理优化。'
+  ],
+  UP: [ // Unedited Area Preservation
+    '1 分：大量改动/删除未授权内容；版式、结构被破坏；原始信息丢失严重。',
+    '2 分：存在多处不必要改动（>20% 未编辑区被影响）；虽可辨识但破坏明显。',
+    '3 分：偶发不必要改动（约 5–20%）；少量格式或措辞被动过但信息基本在。',
+    '4 分：绝大部分未编辑区保持原样（<5% 轻微动及）；无实质信息被改。',
+    '5 分：未编辑区域零改动（0%）；结构、格式、标点与数据均原封不动。'
+  ]
+};
+
+const radioPills = (name, container, onChange, rubricKey)=>{
+  container.innerHTML='';
+  const texts = RUBRIC_TEXT[rubricKey] || [];
+  for(let i=1;i<=5;i++){
+    const id = name + '_' + i;
+    const label = document.createElement('label');
+    label.className = 'radio-pill';
+
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = name;
+    input.value = String(i);   // 存在记录里的仍然是 1/2/3/4/5
+    input.id = id;
+    input.addEventListener('change', onChange);
+
+    const span = document.createElement('span');
+    // 如果没有配置文本，就退回到简单的“1 分 / 2 分”
+    span.textContent = texts[i-1] || (i + ' 分');
+
+    label.appendChild(input);
+    label.appendChild(span);
+    container.appendChild(label);
+  }
+};
+
+let manifest=null;
+let order=[];
+let idx=0;
+let placementLR='LR';
+let answers=[];
+let pid='';
+
+async function loadManifest(){
+  const res=await fetch('manifest.json');
+  if(!res.ok){ throw new Error('manifest.json not found.'); }
+  const data=await res.json();
+  if(!Array.isArray(data.items)) throw new Error('Invalid manifest: items[] missing.');
+  manifest=data;
+  order = data.items.map((_,i)=>i);
+  const sel=$('startIndex');
+  sel.innerHTML='';
+  order.forEach((_,i)=>{
+    const o=document.createElement('option');
+    o.value=String(i);
+    o.textContent=`#${i+1} — ${data.items[i].id}`;
+    sel.appendChild(o);
+  });
+  $('status').textContent=`Loaded ${order.length} items.`;
+}
+
+function render(){
+  const item=manifest.items[idx];
+  $('progressBadge').textContent = `${idx+1} / ${manifest.items.length}`;
+  $('imgOriginal').src=item.original_path;
+  $('promptEN').textContent=item.prompt_en||'—';
+  $('promptZH').textContent=item.prompt_zh||'—';
+
+  const leftImg = placementLR==='LR' ? item.variantA_path : item.variantB_path;
+  const rightImg = placementLR==='LR' ? item.variantB_path : item.variantA_path;
+  $('imgLeft').src=leftImg;
+  $('imgRight').src=rightImg;
+
+  radioPills('leftIF',  $('leftIF'),  validateNext, 'IF');
+  radioPills('leftUP',  $('leftUP'),  validateNext, 'UP');
+  radioPills('rightIF', $('rightIF'), validateNext, 'IF');
+  radioPills('rightUP', $('rightUP'), validateNext, 'UP');
+
+  // 重置整体偏好单选
+  document.querySelectorAll('input[name="pref"]').forEach(i => { i.checked = false; });
+
+  validateNext();
+}
+
+function validateNext(){
+  const get = (name) => [...document.querySelectorAll(`input[name="${name}"]`)]
+    .find(i => i.checked)?.value;
+
+  const leftIF  = get('leftIF');
+  const leftUP  = get('leftUP');
+  const rightIF = get('rightIF');
+  const rightUP = get('rightUP');
+  const pref    = get('pref');    // 整体偏好
+
+  // 所有 4 个维度 + 整体偏好 都必须填写
+  const ok = leftIF && leftUP && rightIF && rightUP && pref;
+
+  $('btnNext').disabled = !ok;
+  $('hint').className = ok ? 'status ok' : 'status warn';
+  $('hint').textContent = ok
+    ? '已选择，可继续 / Ready to continue'
+    : '请为左右两张匿名图像的两个维度均打分 / Please score both variants in both dimensions';
+}
+
+function record(){
+  const item = manifest.items[idx];
+  const get=(name)=>[...document.querySelectorAll(`input[name="${name}"]`)]
+    .find(i=>i.checked)?.value;
+  const ts = new Date().toISOString();
+
+  // 直接从 manifest 读 A/B 对应的模型来源
+  const modelA = item.variantA_source || '';
+  const modelB = item.variantB_source || '';
+
+  // 当前左右槽位对应的 underlying variant（A/B）
+  const underlyingLeftVariant  = (placementLR === 'LR') ? 'A' : 'B';
+  const underlyingRightVariant = (placementLR === 'LR') ? 'B' : 'A';
+  const leftModel  = (underlyingLeftVariant  === 'A') ? modelA : modelB;
+  const rightModel = (underlyingRightVariant === 'A') ? modelA : modelB;
+
+  // 偏好（LEFT/RIGHT/NONE），映射回 A/B + 模型
+  const prefVal = [...document.querySelectorAll('input[name="pref"]')]
+    .find(i=>i.checked)?.value || '';
+  let preference_variant = '';
+  let preference_model   = '';
+  if (prefVal === 'LEFT') {
+    preference_variant = underlyingLeftVariant;   // A 或 B
+    preference_model   = leftModel;               // BlendPC_rendered / 3DCos / …
+  } else if (prefVal === 'RIGHT') {
+    preference_variant = underlyingRightVariant;
+    preference_model   = rightModel;
+  } else if (prefVal === 'NONE') {
+    preference_variant = 'NONE';
+    preference_model   = '';
+  }
+
+  const recs = [
+    {
+      participant_id: pid,
+      item_id: item.id,
+      slot:'LEFT',
+      underlying_variant: underlyingLeftVariant,  // A/B
+      underlying_model: leftModel,                // BlendPC_rendered / 3DCos / …
+      instruction_following: Number(get('leftIF')),
+      unedited_preservation: Number(get('leftUP')),
+      preference_variant,                         // 整体偏好 A/B/NONE
+      preference_model,                           // 偏好对应的模型
+      timestamp: ts
+    },
+    {
+      participant_id: pid,
+      item_id: item.id,
+      slot:'RIGHT',
+      underlying_variant: underlyingRightVariant,
+      underlying_model: rightModel,
+      instruction_following: Number(get('rightIF')),
+      unedited_preservation: Number(get('rightUP')),
+      preference_variant,
+      preference_model,
+      timestamp: ts
+    }
+  ];
+
+  // 去重：同一 participant + item 只保留最新
+  answers = answers.filter(a => !(a.participant_id === pid && a.item_id === item.id));
+  answers.push(...recs);
+}
+
+// RFC4180 安全转义
+function csvEscape(value) {
+  const s = String(value ?? "");
+  if (/[",\r\n]/.test(s)) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function exportCSV(){
+  if(!answers.length){
+    alert('No answers yet.');
+    return;
+  }
+  const header = [
+    'participant_id',
+    'item_id',
+    'slot',
+    'underlying_variant',
+    'underlying_model',   // A/B 对应的模型名称（BlendPC_rendered / 3DCos）
+    'instruction_following',
+    'unedited_preservation',
+    'preference_variant', // 整体偏好 A/B/NONE
+    'preference_model',   // 偏好对应的模型名称
+    'timestamp'
+  ];
+
+  const lines = [];
+  lines.push(header.join(','));
+  for (const a of answers) {
+    const row = header.map(k => csvEscape(a[k]));
+    lines.push(row.join(','));
+  }
+  const csvText = lines.join('\r\n');
+
+  const BOM = '\ufeff';
+  const blob = new Blob([BOM + csvText], { type: 'text/csv;charset=utf-8' });
+
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().replaceAll(':','-');
+  a.href = URL.createObjectURL(blob);
+  a.download = `user_study_results_${stamp}.csv`;
+  a.click();
+}
+
+function shuffleLR(){
+  placementLR = (Math.random()<0.5) ? 'LR' : 'RL';
+  render();
+}
+function next(){
+  record();
+  if(idx<manifest.items.length-1){
+    idx++;
+    render();
+  } else {
+    alert('已到最后一条 / Reached the last item. 请导出 CSV。');
+  }
+}
+function prev(){
+  if(idx>0){
+    idx--;
+    render();
+  }
+}
+
+window.addEventListener('DOMContentLoaded', async ()=>{
+  try{
+    await loadManifest();
+  }catch(e){
+    $('status').textContent='Error: '+e.message;
+    return;
+  }
+
+  $('btnStart').addEventListener('click', ()=>{
+    pid = $('pid').value.trim();
+    if(!pid){
+      alert('请输入参与者编号 / Enter Participant ID');
+      return;
+    }
+    idx = Number($('startIndex').value || 0);
+    placementLR = (Math.random()<0.5) ? 'LR' : 'RL';
+    $('studyArea').style.display='block';
+    render();
+  });
+
+  $('btnResume').addEventListener('click', ()=>{
+    $('studyArea').style.display='block';
+    render();
+  });
+  $('btnNext').addEventListener('click', next);
+  $('btnPrev').addEventListener('click', prev);
+  $('btnShuffle').addEventListener('click', shuffleLR);
+  document.querySelectorAll('input[name="pref"]').forEach(i => {
+    i.addEventListener('change', validateNext);
+  });
+  $('btnSave').addEventListener('click', exportCSV);
+});
+</script>
+</body>
+</html>
